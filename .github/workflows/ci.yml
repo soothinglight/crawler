@@ -31,11 +31,13 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
+        working-directory: ./crawler
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Run DB migration
+        working-directory: ./crawler
         run: python scripts/migrate.py
         env:
           POSTGRES_HOST: localhost
@@ -45,7 +47,8 @@ jobs:
           POSTGRES_DB: postgres
 
       - name: Run GitHub Crawler
-        run: python app/crawler.py
+        working-directory: ./crawler
+        run: python -m app.crawler
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           POSTGRES_HOST: localhost
@@ -55,6 +58,7 @@ jobs:
           POSTGRES_DB: postgres
 
       - name: Dump repositories table to CSV
+        working-directory: ./crawler
         run: python scripts/dump_db.py
         env:
           POSTGRES_HOST: localhost
@@ -67,4 +71,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: repositories
-          path: repositories.csv
+          path: crawler/repositories.csv
