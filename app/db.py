@@ -17,6 +17,7 @@ def get_db_connection():
         conn.close()
 
 def upsert_repository(repo):
+    """Insert or update a single repository"""
     with get_db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
@@ -27,3 +28,34 @@ def upsert_repository(repo):
                     last_updated = NOW()
             """, (repo['id'], repo['name'], repo['owner'], repo['stars']))
         conn.commit()
+
+def batch_upsert_repositories(repos):
+    """Insert or update multiple repositories in a single transaction"""
+    if not repos:
+        return
+        
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            # Use execute_values for better performance with multiple inserts
+            from psycopg2.extras import execute_values
+            execute_values(
+                cur,
+                """
+                INSERT INTO repositories (id, name, owner, stars, last_updated)
+                VALUES %s
+                ON CONFLICT (id) DO UPDATE SET
+                    stars = EXCLUDED.stars,
+                    last_updated = NOW()
+                """,
+                [(repo['id'], repo['name'], repo['owner'], repo['stars']) for repo in repos],
+                template="(%s, %s, %s, %s, NOW())",
+                page_size=100
+            )
+        conn.commit()
+
+def get_repository_count():
+    """Get the current count of repositories in the database"""
+    with get_db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM repositories")
+            return cur.fetchone()[0]
