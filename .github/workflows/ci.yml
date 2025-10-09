@@ -36,7 +36,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run DB migration
-        run: python scripts/migrate_db.py
+        run: python scripts/migrate.py
         env:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
