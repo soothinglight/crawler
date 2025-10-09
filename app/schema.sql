@@ -1,4 +1,4 @@
-# This file marks the app directory as a Python package.
+--This file marks the app directory as a Python package.
 
 CREATE TABLE IF NOT EXISTS repositories (
     id BIGINT PRIMARY KEY,
